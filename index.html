@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card dashboard</title>
+<!--
+  Card dashboard template. You shouldn't need to edit this file.
+  All the content (title, categories, cards) lives in data.js.
+  See README.md for how to update it, by hand or with Claude.
+-->
+<style>
+:root{color-scheme:dark light;
+  --bg:light-dark(#ffffff,#0d1117);--bg2:light-dark(#f6f8fa,#151b23);
+  --border:light-dark(#d1d9e0,#3d444d);--fg:light-dark(#1f2328,#f0f6fc);
+  --muted:light-dark(#59636e,#9198a1);--link:light-dark(#0969da,#4493f8);
+  --btn:light-dark(#f6f8fa,#212830);--btnHover:light-dark(#eff2f5,#262c36);
+  --focus:light-dark(#0969da,#1f6feb);
+  --accentSubtle:light-dark(#ddf4ff,#388bfd1a);--accentBorder:light-dark(#54aeff66,#388bfd66);
+  --neutral:light-dark(#818b981f,#656c7633);
+  --warnBg:light-dark(#fff8c5,#bb800926);--warnBorder:light-dark(#d4a72c66,#bb800966)}
+@media (prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+a{color:var(--link)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+.head{background:var(--bg2);border-bottom:1px solid var(--border);padding:24px 0 16px}
+h1{font-size:24px;font-weight:600;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h1 svg{width:28px;height:28px;color:var(--muted);flex:none}
+.lede{color:var(--muted);margin:0 0 16px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.search{position:relative;flex:1 1 320px;max-width:480px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);fill:var(--muted);pointer-events:none}
+.search input{width:100%;height:36px;padding:0 12px 0 32px;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:6px}
+.search input:focus-visible{outline-offset:-1px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--btn)}
+.seg button{font:inherit;font-weight:500;min-height:34px;padding:0 16px;border:0;background:transparent;color:var(--fg);cursor:pointer}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed=true]{background:var(--bg);font-weight:600;box-shadow:inset 0 0 0 1px var(--border)}
+.seg button:focus-visible{outline-offset:-2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.chips .lab{color:var(--muted);font-size:12px;margin-right:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+.chip .ck{display:none;width:12px;height:12px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.chip[aria-pressed=true]{background:var(--accentSubtle);border-color:var(--accentBorder);color:var(--link)}
+.chip[aria-pressed=true] .ck{display:inline-block}
+.count{display:inline-block;min-width:20px;padding:0 6px;font-size:12px;font-weight:500;line-height:18px;text-align:center;border-radius:999px;background:var(--neutral);color:var(--fg)}
+.textbtn{background:none;border:0;color:var(--link);font:inherit;font-size:13px;cursor:pointer;padding:0 6px;min-height:32px}
+.textbtn:hover{text-decoration:underline}
+.notice{background:var(--warnBg);border:1px solid var(--warnBorder);border-radius:6px;padding:12px 16px;margin:24px 0 0}
+.notice ul{margin:6px 0 0;padding-left:20px}
+.notice code{font-size:12px}
+section{margin:32px 0}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+h2{font-size:20px;font-weight:600;margin:0}
+h2 .n{color:var(--muted);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.card{border:1px solid var(--border);border-radius:6px;padding:24px;display:flex;flex-direction:column;gap:12px;background:var(--bg);overflow:hidden}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ctitle{font-size:14px;font-weight:600;margin:0}
+.meta{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.ico{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--border);color:var(--muted)}
+.ico svg{width:20px;height:20px}
+.desc{color:var(--muted);margin:0;flex:1}
+.cfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;font:inherit;font-size:14px;font-weight:500;color:var(--fg);background:var(--btn);border:1px solid var(--border);border-radius:6px;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--btnHover)}
+.btn svg{fill:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.label{display:inline-block;padding:0 7px;font-size:12px;font-weight:500;line-height:18px;border:1px solid var(--border);border-radius:999px;color:var(--muted);margin-left:6px;vertical-align:1px;white-space:nowrap}
+.banner{display:none;margin:-24px -24px 0;aspect-ratio:2/1;color:#fff}
+.banner svg{display:block;width:100%;height:100%}
+body.bn .banner{display:block}body.bn .ico{display:none}
+.empty{border:1px dashed var(--border);border-radius:6px;padding:32px;text-align:center;color:var(--muted);margin:32px 0}
+.foot{color:var(--muted);font-size:12px;padding:24px;border-top:1px solid var(--border);margin-top:40px}
+@media (max-width:600px){.wrap{padding:0 16px}.toolbar>*{flex:1 1 100%;max-width:none}.seg{display:flex}.seg button{flex:1;min-height:40px}}
+</style>
+</head>
+<body>
+<header class="head">
+  <div class="wrap">
+    <h1 id="title">Card dashboard</h1>
+    <p class="lede" id="lede"></p>
+    <div class="toolbar">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-1.06 1.06ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"/></svg>
+        <input id="q" type="search" placeholder="Search (press /)" aria-label="Search" autocomplete="off">
+      </label>
+      <div class="seg" role="group" aria-label="Card style">
+        <button type="button" data-view="icon" aria-pressed="true">Icon</button>
+        <button type="button" data-view="banner" aria-pressed="false">Banner</button>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<footer class="wrap foot" id="foot"></footer>
+
+<!-- Your content. Edit data.js, not this file. -->
+<script src="data.js"></script>
+
+<script>
+{
+const main = document.getElementById("main");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+if (typeof DASHBOARD === "undefined" || !DASHBOARD || !Array.isArray(DASHBOARD.items)) {
+  main.innerHTML = `<div class="notice"><strong>The page couldn't read data.js.</strong>
+    <p>Either data.js is missing from the same folder as index.html, or it has a typing mistake in it (often a missing comma, quote mark or bracket).
+    Open your browser's console to see the line number, or give data.js to Claude and ask it to find and fix the mistake.</p></div>`;
+  throw new Error("DASHBOARD data not found in data.js");
+}
+
+const D = DASHBOARD;
+const CATS = Array.isArray(D.categories) ? D.categories : [];
+const ITEMS = D.items;
+const SHOW_FIRST = Number(D.showFirst) > 0 ? Number(D.showFirst) : 8;
+const KEY = "card-dashboard:" + (D.storageKey || D.title || "default");
+
+// Colour names you can use in data.js, from GitHub's Primer colour scale.
+const COLOURS = {
+  blue:["#0969da","#54aeff"], purple:["#8250df","#c297ff"], green:["#1a7f37","#4ac26b"],
+  orange:["#bc4c00","#fb8f44"], yellow:["#9a6700","#d4a72c"], grey:["#57606a","#8c959f"],
+  red:["#cf222e","#ff8182"], pink:["#bf3989","#ff80c8"], teal:["#1b7c83","#3fb5b5"]
+};
+const COLOUR_ORDER = ["blue","purple","green","orange","yellow","teal","pink","red","grey"];
+
+// Line pictures for cards. Use the name as "picture" in data.js.
+// Drawn in a 320 x 160 box, white lines. class="f" means filled.
+const PICTURES = {
+  apps:'<rect x="112" y="36" width="24" height="24" rx="5"/><rect x="148" y="36" width="24" height="24" rx="5"/><rect x="184" y="36" width="24" height="24" rx="5"/><rect x="112" y="68" width="24" height="24" rx="5"/><rect x="148" y="68" width="24" height="24" rx="5"/><rect x="184" y="68" width="24" height="24" rx="5"/><rect x="112" y="100" width="24" height="24" rx="5"/><rect x="148" y="100" width="24" height="24" rx="5"/><rect x="184" y="100" width="24" height="24" rx="5"/>',
+  board:'<rect x="96" y="42" width="48" height="48" rx="4"/><rect x="176" y="42" width="48" height="48" rx="4"/><rect x="136" y="96" width="48" height="32" rx="4"/><path d="M144 66H170M164 60L172 66L164 72"/>',
+  book:'<path d="M100 50Q130 40 160 52Q190 40 220 50V118Q190 108 160 120Q130 108 100 118Z"/><path d="M160 52V120M115 66Q130 62 145 68M115 82Q130 78 145 84M175 68Q190 62 205 66M175 84Q190 78 205 82"/>',
+  browser:'<rect x="90" y="38" width="140" height="88" rx="8"/><path d="M90 60H230M108 80H170M108 96H200M108 110H150"/><circle class="f" cx="103" cy="49" r="3"/><circle class="f" cx="114" cy="49" r="3"/><circle class="f" cx="125" cy="49" r="3"/>',
+  building:'<path d="M90 120H230M104 120V76M216 120V76M96 76H224L160 42Z"/><path d="M132 120V88M160 120V88M188 120V88"/>',
+  calculator:'<rect x="122" y="34" width="76" height="94" rx="8"/><rect x="134" y="46" width="52" height="18" rx="3"/><circle class="f" cx="142" cy="80" r="4"/><circle class="f" cx="160" cy="80" r="4"/><circle class="f" cx="178" cy="80" r="4"/><circle class="f" cx="142" cy="96" r="4"/><circle class="f" cx="160" cy="96" r="4"/><circle class="f" cx="178" cy="96" r="4"/><circle class="f" cx="142" cy="112" r="4"/><circle class="f" cx="160" cy="112" r="4"/><circle class="f" cx="178" cy="112" r="4"/>',
+  calendar:'<rect x="104" y="48" width="112" height="76" rx="8"/><path d="M104 70H216M132 38V56M188 38V56"/><circle class="f" cx="130" cy="88" r="4"/><circle class="f" cx="160" cy="88" r="4"/><circle class="f" cx="190" cy="88" r="4"/><circle class="f" cx="130" cy="108" r="4"/><circle class="f" cx="160" cy="108" r="4"/>',
+  cap:'<path d="M160 45L230 72L160 99L90 72Z"/><path d="M120 84V110Q160 128 200 110V84M230 72V102"/><circle class="f" cx="230" cy="106" r="5"/>',
+  chart:'<path d="M100 38V120H226"/><rect x="118" y="92" width="16" height="28" rx="2"/><rect x="144" y="70" width="16" height="50" rx="2"/><rect x="170" y="82" width="16" height="38" rx="2"/><rect x="196" y="52" width="16" height="68" rx="2"/>',
+  chat:'<path d="M115 48H205Q218 48 218 61V92Q218 105 205 105H150L126 122V105H115Q102 105 102 92V61Q102 48 115 48Z"/><circle class="f" cx="134" cy="77" r="4"/><circle class="f" cx="160" cy="77" r="4"/><circle class="f" cx="186" cy="77" r="4"/>',
+  check:'<circle cx="160" cy="80" r="42"/><path d="M140 80L155 95L182 66"/>',
+  chip:'<rect x="126" y="46" width="68" height="68" rx="6"/><rect x="144" y="64" width="32" height="32" rx="3"/><path d="M140 46V34M160 46V34M180 46V34M140 114V126M160 114V126M180 114V126M126 60H114M126 80H114M126 100H114M194 60H206M194 80H206M194 100H206"/>',
+  clock:'<circle cx="160" cy="80" r="44"/><path d="M160 54V80L180 92"/>',
+  cloud:'<path d="M120 112H204A24 24 0 0 0 200 64A36 36 0 0 0 134 72A20 20 0 0 0 120 112Z"/>',
+  code:'<path d="M135 55L105 80L135 105M185 55L215 80L185 105M172 46L148 114"/>',
+  doc:'<path d="M122 36H180L200 56V124H122Z"/><path d="M180 36V56H200M136 74H186M136 90H186M136 106H170"/>',
+  door:'<path d="M118 122V42H202V122M100 122H220"/><path d="M150 52L184 60V116L150 122Z"/><circle class="f" cx="174" cy="88" r="4"/>',
+  folder:'<path d="M100 52H140L150 64H220V120H100Z"/><path d="M100 76H220"/>',
+  form:'<rect x="112" y="34" width="96" height="94" rx="6"/><path d="M126 52H170M126 66H194M126 84H170M126 98H194"/><rect x="126" y="108" width="34" height="12" rx="3"/>',
+  game:'<path d="M118 62H202Q226 62 228 90Q230 118 210 118Q198 118 190 104H130Q122 118 110 118Q90 118 92 90Q94 62 118 62Z"/><path d="M126 80V100M116 90H136"/><circle class="f" cx="190" cy="84" r="5"/><circle class="f" cx="204" cy="96" r="5"/>',
+  gauge:'<path d="M104 112A56 56 0 0 1 216 112"/><path d="M160 112L190 78"/><circle cx="160" cy="112" r="6"/><path d="M118 100L126 104M160 62V72M202 100L194 104"/>',
+  glass:'<path d="M128 44H192L160 86Z"/><path d="M160 86V118M140 118H180M148 56H172"/><circle cx="196" cy="40" r="7"/>',
+  globe:'<circle cx="160" cy="80" r="44"/><path d="M116 80H204M160 36Q136 80 160 124Q184 80 160 36M124 56H196M124 104H196"/>',
+  keyboard:'<rect x="84" y="56" width="152" height="56" rx="6"/><path d="M106 56V112M128 56V112M150 56V112M172 56V112M194 56V112M216 56V112"/><rect class="f" x="100" y="56" width="10" height="32"/><rect class="f" x="122" y="56" width="10" height="32"/><rect class="f" x="166" y="56" width="10" height="32"/><rect class="f" x="188" y="56" width="10" height="32"/><rect class="f" x="210" y="56" width="10" height="32"/>',
+  mail:'<rect x="100" y="48" width="120" height="74" rx="6"/><path d="M102 52L160 92L218 52"/>',
+  map:'<path d="M96 50L136 38L184 54L224 42V112L184 124L136 108L96 120Z"/><path d="M136 38V108M184 54V124"/><circle cx="160" cy="76" r="8"/>',
+  megaphone:'<path d="M108 70V94H126L184 120V44L126 70Z"/><path d="M126 94L134 118M200 66Q212 82 200 98"/>',
+  music:'<path d="M140 110V52L200 40V98"/><circle cx="128" cy="110" r="12"/><circle cx="188" cy="98" r="12"/><path d="M140 66L200 54"/>',
+  pen:'<path d="M160 38L192 92L160 120L128 92Z"/><path d="M160 38V86"/><circle cx="160" cy="92" r="6"/><path d="M118 128H202"/>',
+  people:'<circle cx="138" cy="64" r="16"/><circle cx="188" cy="70" r="13"/><path d="M106 120Q106 92 138 92Q170 92 170 120M174 120Q176 98 196 98Q216 98 218 120"/>',
+  person:'<circle cx="160" cy="62" r="20"/><path d="M122 122Q122 90 160 90Q198 90 198 122"/>',
+  phone:'<rect x="132" y="30" width="56" height="100" rx="10"/><path d="M152 40H168"/><circle class="f" cx="160" cy="118" r="4"/>',
+  repo:'<path d="M116 40H204V112H128A12 12 0 0 0 116 124Z"/><path d="M116 124A12 12 0 0 1 128 112M140 112V132L150 124L160 132V112"/>',
+  scales:'<path d="M160 40V120M130 120H190M112 58H208M112 58L98 92H126ZM208 58L194 92H222Z"/>',
+  sheet:'<rect x="100" y="40" width="120" height="82" rx="6"/><path d="M100 60H220M100 80H220M100 100H220M136 40V122M178 40V122"/>',
+  star:'<path d="M160 36L173 66L206 69L181 90L189 122L160 105L131 122L139 90L114 69L147 66Z"/>',
+  video:'<rect x="98" y="50" width="92" height="60" rx="8"/><path d="M190 72L224 54V106L190 88"/><path d="M134 66L156 80L134 94Z"/>',
+  wave:'<path d="M90 80Q105 40 120 80T150 80T180 80T210 80T240 80"/><path d="M90 110H230" opacity=".6"/>'
+};
+
+const ICON_EXT = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.06-1.06l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"/></svg>';
+
+const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(KEY + ":" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(KEY + ":" + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+// ---------- check the data and collect friendly warnings ----------
+const problems = [];
+const catById = {};
+CATS.forEach((c, i) => {
+  if (!c || !c.id) { problems.push(`Category number ${i + 1} has no <code>id</code>.`); return; }
+  if (c.colour && !COLOURS[c.colour]) problems.push(`Category "${esc(c.name || c.id)}" uses colour "${esc(c.colour)}", which isn't one of: ${Object.keys(COLOURS).join(", ")}.`);
+  catById[c.id] = c;
+});
+// Only web links (http:// or https://) are allowed. Anything else, such as a
+// file path or file:// link, is left without a button and flagged here.
+const isWeb = u => typeof u === "string" && /^https?:\/\//i.test(u.trim());
+const seen = new Set();
+ITEMS.forEach((it, i) => {
+  const name = it && it.title ? `"${esc(it.title)}"` : `Card number ${i + 1}`;
+  if (!it || !it.title) problems.push(`${name} has no <code>title</code>.`);
+  if (it && !catById[it.category]) problems.push(`${name} uses category "${esc(it && it.category)}", which isn't in the categories list.`);
+  if (it && !it.url) problems.push(`${name} has no <code>url</code>.`);
+  else if (it && !isWeb(it.url)) problems.push(`${name} has a <code>url</code> that isn't a web address. Links must start with https:// (or http://), so this card has no Open button.`);
+  if (it && it.site && !isWeb(it.site)) problems.push(`${name} has a <code>site</code> link that isn't a web address, so its Site button is hidden.`);
+  if (it && it.picture && !PICTURES[it.picture]) problems.push(`${name} uses picture "${esc(it.picture)}", which doesn't exist. It will use a default picture.`);
+  if (it && it.title) { if (seen.has(it.title)) problems.push(`${name} appears more than once.`); seen.add(it.title); }
+});
+
+// ---------- colours, pictures and tags ----------
+const colourOf = id => { const c = catById[id]; if (c && COLOURS[c.colour]) return COLOURS[c.colour]; return COLOURS[COLOUR_ORDER[Math.max(0, CATS.indexOf(c)) % COLOUR_ORDER.length]]; };
+const pictureOf = it => PICTURES[it.picture] || PICTURES[(catById[it.category] || {}).picture] || PICTURES.doc;
+const TAG_DOTS = ["#1a7f37","#0969da","#8250df","#bc4c00","#cf222e","#1b7c83","#bf3989","#9a6700","#57606a"];
+const tagColour = t => { const set = D.tags && D.tags[t]; if (set) return COLOURS[set] ? COLOURS[set][0] : set; return TAG_DOTS[hash(t) % TAG_DOTS.length]; };
+
+// ---------- state ----------
+const live = CATS.filter(c => c.id && ITEMS.some(it => it && it.category === c.id));
+const hidden = new Set(store.get("hidden", []));
+const expanded = new Set();
+let view = store.get("view", D.view === "banner" ? "banner" : "icon");
+let query = "";
+
+// ---------- building blocks ----------
+const banner = (it, i) => {
+  const h = hash(it.title), [a, b] = colourOf(it.category), ang = 20 + h % 140;
+  return `<div class="banner" aria-hidden="true"><svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="g${i}" gradientTransform="rotate(${ang} .5 .5)"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+    <rect width="320" height="160" fill="url(#g${i})"/>
+    <circle cx="${40 + h % 80}" cy="${20 + (h >> 7) % 60}" r="${50 + h % 30}" fill="#fff" opacity=".1"/>
+    <circle cx="${220 + (h >> 11) % 80}" cy="${90 + (h >> 15) % 60}" r="${40 + (h >> 5) % 30}" fill="#fff" opacity=".08"/>
+    <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${pictureOf(it)}</g></svg></div>`;
+};
+const drawSmall = (pic, cls) => `<svg viewBox="90 15 140 130" class="${cls || ""}" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">${pic}</g></svg>`;
+
+const card = (it, i) => {
+  const lbl = it.label ? `<span class="label">${esc(it.label)}</span>` : "";
+  const meta = it.meta || host(it.url) || "";
+  const main = isWeb(it.url) ? `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.button || "Open")}</a>` : "";
+  const site = isWeb(it.site) ? `<a class="btn" href="${esc(it.site)}" target="_blank" rel="noopener">${ICON_EXT}${esc(it.siteButton || "Site")}</a>` : "";
+  const tag = it.tag ? `<span class="tag"><span class="dot" style="background:${esc(tagColour(it.tag))}"></span>${esc(it.tag)}</span>` : "";
+  return `<article class="card">${banner(it, i)}
+    <div class="ctop"><div><h3 class="ctitle">${esc(it.title)}${lbl}</h3><div class="meta">${esc(meta)}</div></div>
+    <span class="ico">${drawSmall(pictureOf(it))}</span></div>
+    <p class="desc">${esc(it.description)}</p>
+    <div class="cfoot"><span class="btns">${main}${site}</span>${tag}</div></article>`;
+};
+
+const countIn = id => ITEMS.filter(it => it && it.category === id).length;
+
+const renderChips = () => {
+  document.getElementById("chips").innerHTML = live.length < 2 ? "" : '<span class="lab">Categories</span>' +
+    live.map(c => `<button type="button" class="chip" data-cat="${esc(c.id)}" aria-pressed="${!hidden.has(c.id)}"><span class="ck"></span>${esc(c.name || c.id)}<span class="count">${countIn(c.id)}</span></button>`).join("") +
+    '<button type="button" class="textbtn" data-all="show">Show all</button><button type="button" class="textbtn" data-all="hide">Hide all</button>';
+};
+
+const render = () => {
+  const q = query.trim().toLowerCase();
+  const match = it => !q || [it.title, it.tag, it.description, it.label, it.meta, host(it.url)].join(" ").toLowerCase().includes(q);
+  const shown = live.filter(c => !hidden.has(c.id));
+  let html = "", total = 0;
+  if (problems.length) html += `<div class="notice"><strong>data.js needs a look (${problems.length} ${problems.length === 1 ? "problem" : "problems"})</strong><ul>${problems.map(p => `<li>${p}</li>`).join("")}</ul></div>`;
+  shown.forEach(c => {
+    const list = ITEMS.map((it, i) => [it, i]).filter(([it]) => it && it.title && it.category === c.id && match(it));
+    if (!list.length) return;
+    total += list.length;
+    const long = !q && list.length > SHOW_FIRST, open = expanded.has(c.id);
+    const more = long ? `<button type="button" class="btn" data-more="${esc(c.id)}" aria-expanded="${open}">${open ? "Show fewer" : "View all"}</button>` : "";
+    html += `<section aria-labelledby="h-${esc(c.id)}"><div class="sechead"><h2 id="h-${esc(c.id)}">${esc(c.name || c.id)} <span class="n">${list.length}</span></h2>${more}</div>
+      <div class="grid">${(long && !open ? list.slice(0, SHOW_FIRST) : list).map(([it, i]) => card(it, i)).join("")}</div></section>`;
+  });
+  if (!live.length) html += '<p class="empty">No cards yet. Add some to data.js.</p>';
+  else if (!shown.length) html += '<p class="empty">Every category is hidden. Use Show all to bring them back.</p>';
+  else if (!total) html += `<p class="empty">Nothing matches "${esc(query.trim())}".</p>`;
+  main.innerHTML = html;
+  document.body.classList.toggle("bn", view === "banner");
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+};
+
+
+// ---------- header, footer, first draw ----------
+const title = D.title || "My dashboard";
+document.title = title;
+document.getElementById("title").innerHTML = drawSmall(PICTURES[D.picture] || PICTURES.apps) + esc(title);
+const n = ITEMS.filter(it => it && it.title).length;
+document.getElementById("lede").textContent = D.intro || `${n} ${n === 1 ? "card" : "cards"} in ${live.length} ${live.length === 1 ? "category" : "categories"}.`;
+const foot = document.getElementById("foot");
+if (D.footer) foot.textContent = D.footer; else foot.remove();
+renderChips();
+render();
+
+// ---------- events ----------
+const qEl = document.getElementById("q");
+qEl.addEventListener("input", () => { query = qEl.value; render(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== qEl && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); qEl.focus(); }
+  if (e.key === "Escape" && document.activeElement === qEl) { qEl.value = ""; query = ""; render(); }
+});
+document.querySelector(".seg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-view]"); if (!b) return;
+  view = b.dataset.view; store.set("view", view); render();
+});
+document.getElementById("chips").addEventListener("click", e => {
+  const c = e.target.closest("[data-cat]"), a = e.target.closest("[data-all]");
+  if (c) { const id = c.dataset.cat; hidden.has(id) ? hidden.delete(id) : hidden.add(id); }
+  else if (a) { hidden.clear(); if (a.dataset.all === "hide") live.forEach(x => hidden.add(x.id)); }
+  else return;
+  store.set("hidden", [...hidden]); renderChips(); render();
+});
+main.addEventListener("click", e => {
+  const m = e.target.closest("[data-more]");
+  if (m) { const id = m.dataset.more; expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(); }
+});
+}
+</script>
+</body>
+</html>

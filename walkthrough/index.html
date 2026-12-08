@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card dashboard walkthrough</title>
+<style>
+:root{color-scheme:dark light;
+  --bg:light-dark(#ffffff,#0d1117);--bg2:light-dark(#f6f8fa,#151b23);
+  --border:light-dark(#d1d9e0,#3d444d);--fg:light-dark(#1f2328,#f0f6fc);
+  --muted:light-dark(#59636e,#9198a1);--link:light-dark(#0969da,#4493f8);
+  --btn:light-dark(#f6f8fa,#212830);--btnHover:light-dark(#eff2f5,#262c36);
+  --focus:light-dark(#0969da,#1f6feb);--note:light-dark(#ddf4ff,#388bfd1a);--noteBorder:light-dark(#54aeff66,#388bfd66)}
+@media (prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--link)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+.head{background:var(--bg2);border-bottom:1px solid var(--border);padding:28px 0 22px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+h1{font-size:28px;font-weight:600;margin:0 0 6px}
+.lede{color:var(--muted);margin:0}
+video{display:block;width:100%;aspect-ratio:16/9;background:#0d1117;border:1px solid var(--border);border-radius:8px;margin:28px 0 16px}
+h2{font-size:20px;font-weight:600;margin:32px 0 12px}
+.chapters{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.chapters button{width:100%;min-height:44px;display:flex;gap:12px;align-items:center;text-align:left;padding:8px 14px;font:inherit;font-size:15px;color:var(--fg);background:var(--btn);border:1px solid var(--border);border-radius:6px;cursor:pointer}
+.chapters button:hover{background:var(--btnHover)}
+.chapters time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:38px}
+.note{background:var(--note);border:1px solid var(--noteBorder);border-radius:6px;padding:14px 18px;margin:24px 0}
+.note p{margin:0}
+details{border:1px solid var(--border);border-radius:6px;padding:12px 18px;margin:24px 0}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);max-width:70ch}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;font-weight:500;font-size:15px;color:var(--fg);background:var(--btn);border:1px solid var(--border);border-radius:6px;text-decoration:none}
+.btn:hover{background:var(--btnHover)}
+.btn.primary{background:#1f883d;border-color:#1a7f37;color:#fff}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding:20px 0 32px;margin-top:40px}
+@media (max-width:600px){.wrap{padding:0 16px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="head">
+  <div class="wrap">
+    <h1>Card dashboard walkthrough</h1>
+    <p class="lede">A tour in under two minutes: what the dashboard does, how to make your own copy, and how to update it with Claude.</p>
+  </div>
+</header>
+<main class="wrap">
+  <video id="v" controls preload="metadata" poster="poster.jpg">
+    <source src="walkthrough.mp4" type="video/mp4">
+    Your browser can't play this video. <a href="walkthrough.mp4">Download it instead</a>.
+  </video>
+  <p class="lede" style="font-size:14px">The video has a spoken narration, and the captions are part of the picture.</p>
+
+  <h2>Jump to a part</h2>
+  <ol class="chapters">
+    <li><button type="button" data-t="0"><time>0:00</time>What it is</button></li>
+    <li><button type="button" data-t="8.2"><time>0:08</time>Search, filters and banners</button></li>
+    <li><button type="button" data-t="23.5"><time>0:23</time>Make your own copy</button></li>
+    <li><button type="button" data-t="37.5"><time>0:37</time>The two files</button></li>
+    <li><button type="button" data-t="49.9"><time>0:49</time>Update it with Claude</button></li>
+    <li><button type="button" data-t="69.8"><time>1:09</time>Paste it back</button></li>
+    <li><button type="button" data-t="80.1"><time>1:20</time>Mistakes get flagged</button></li>
+    <li><button type="button" data-t="87.1"><time>1:27</time>A projects overview</button></li>
+  </ol>
+
+  <div class="note"><p><strong>One step the video skips:</strong> after you make your repo from the template, clone it to your computer (GitHub Desktop makes this easy). Then attach <code>data.js</code> and <code>CLAUDE.md</code> from that folder when you ask Claude for changes, and commit and push the result. The README has the full steps.</p></div>
+
+  <div class="links">
+    <a class="btn primary" href="https://github.com/martinsolent/primer_links_dash_board">Open the repo and README</a>
+    <a class="btn" href="../">See the live dashboard</a>
+  </div>
+
+  <details>
+    <summary>Read the transcript</summary>
+    <p>This is Card dashboard: a free template that puts your links, or an overview of your projects, on one tidy page.</p>
+    <p>Search from anywhere by pressing the forward slash key. Show or hide whole categories with these buttons. And switch between small icons and big coloured banners. The page remembers how you like it, and it follows your light or dark mode.</p>
+    <p>To make your own, open the repo on GitHub and choose Use this template. Then go to Settings, Pages, and deploy from the main branch. A minute or two later, your dashboard is live on GitHub Pages.</p>
+    <p>Only two files matter. index.html is the page itself. You never need to touch it. data.js holds your title, your categories and every card.</p>
+    <p>To update it, open a chat with Claude. The free plan is fine. Attach data.js, and CLAUDE.md, the instruction sheet that comes with the repo. Then just say what you want. Claude sends back a new data file, and tells you what it changed.</p>
+    <p>On GitHub, open data.js, click the pencil, paste over everything, and commit. Refresh your dashboard, and the new cards are there.</p>
+    <p>If something in the file isn't right, a yellow box tells you what, so you can fix it, or ask Claude to.</p>
+    <p>It works just as well as a projects overview, with each card pointing at a repo and its live site.</p>
+    <p>Card dashboard. Free to use, MIT licensed, and on GitHub now.</p>
+  </details>
+</main>
+<footer class="wrap">Part of the card dashboard template. MIT licensed.</footer>
+<script>
+{
+  const v = document.getElementById("v");
+  document.querySelector(".chapters").addEventListener("click", e => {
+    const b = e.target.closest("button[data-t]"); if (!b) return;
+    v.currentTime = Number(b.dataset.t);
+    const p = v.play(); if (p && p.catch) p.catch(() => {});
+    v.focus();
+  });
+}
+</script>
+</body>
+</html>
